@@ -1,0 +1,16 @@
+Watcher checking device 0
+Core (x=0,y=0): NSW,NSD,R,R,R rmsg:D0G|BNT smsg:GGGG k_ids:12|8|4
+Core (x=1,y=0): CRBW,R,R,R,R rmsg:D0G|BNT smsg:GGGG k_ids:12|8|4
+Core (x=2,y=0): CRBW,R,R,R,R rmsg:D0G|BNT smsg:GGGG k_ids:12|8|4
+Core (x=3,y=0): CRBW,R,R,R,R rmsg:D0G|BNT smsg:GGGG k_ids:12|8|4
+Core (x=0,y=1): CRBW,R,R,R,R rmsg:D0G|BNT smsg:GGGG k_ids:12|8|4
+Core (x=1,y=1): CRBW,R,R,R,R rmsg:D0G|BNT smsg:GGGG k_ids:12|8|4
+Core (x=2,y=1): CRBW,R,R,R,R rmsg:D0G|BNT smsg:GGGG k_ids:12|8|4
+Core (x=3,y=1): CRBW,R,R,R,R rmsg:D0G|BNT smsg:GGGG k_ids:12|8|4
+Core (x=0,y=2): NSW,NSW,R,R,R rmsg:D0G|BNT smsg:GGGG k_ids:11|7|3
+Core (x=1,y=2): NSW,NSW,R,R,R rmsg:D0G|BNT smsg:GGGG k_ids:11|7|3
+Core (x=2,y=2): CRBW,R,R,R,R rmsg:D0G|BNT smsg:GGGG k_ids:11|7|3
+Core (x=3,y=2): CRBW,R,R,R,R rmsg:D0G|BNT smsg:GGGG k_ids:11|7|3
+
+Sampled from public tt-metal#44280 triage pattern. Full Galaxy hangs involve hundreds of cores;
+this fixture compresses representative sender/receiver states for mock-mode analysis.

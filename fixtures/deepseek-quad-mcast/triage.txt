@@ -1,0 +1,18 @@
+# tt-triage excerpt — DeepSeek QUAD prefill warmup stall (tt-metal#44280 pattern)
+# Captured while process remained alive; LLK asserts did not fire.
+
+active ops: AllGatherAsyncDeviceOperation (op 1525), MatmulDeviceOperation (op 1529)
+
+768 reader cores at minimal_default_reader.cpp:119 (cb_reserve_back)
+768 writer cores at minimal_default_writer.cpp:271 (noc_semaphore_wait_min)
+64 writer cores at minimal_default_writer.cpp:217 (noc_async_write_barrier)
+
+core (1, 0) BRISC: minimal_default_reader.cpp:119 cb_reserve_back
+core (2, 0) BRISC: minimal_default_reader.cpp:119 cb_reserve_back
+core (0, 0) NCRISC: minimal_default_writer.cpp:271 noc_semaphore_wait_min
+core (0, 2) NCRISC: minimal_default_writer.cpp:271 noc_semaphore_wait_min
+
+Notes:
+- Receiver cores cannot reserve cb_in0 (in0_block_num_tiles).
+- Sender multicast path waiting for receiver ack chain to complete.
+- Barrier wait on ring_size - 1 never satisfied while readers remain blocked.

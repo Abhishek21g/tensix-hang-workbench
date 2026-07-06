@@ -1,0 +1,7 @@
+scenario: DeepSeek QUAD prefill mcast/CB handshake hang
+reference_issue: https://github.com/tenstorrent/tt-metal/issues/44280
+watcher: watcher.log
+triage: triage.txt
+active_ops:
+  - AllGatherAsyncDeviceOperation (op 1525)
+  - MatmulDeviceOperation (op 1529)
