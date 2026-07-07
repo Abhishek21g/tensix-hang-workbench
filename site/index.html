@@ -3,163 +3,89 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Tensix Hang Workbench</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #0b0f14;
-      --panel: #121923;
-      --border: #243041;
-      --text: #e7eef8;
-      --muted: #93a4ba;
-      --accent: #5eead4;
-      --warn: #fbbf24;
-      --bad: #f87171;
-      --good: #4ade80;
-      --mono: "SF Mono", "Fira Code", ui-monospace, monospace;
-      --sans: "Inter", system-ui, sans-serif;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: var(--sans);
-      background: radial-gradient(circle at top, #152033 0%, var(--bg) 55%);
-      color: var(--text);
-      line-height: 1.55;
-    }
-    header, main, footer { max-width: 960px; margin: 0 auto; padding: 1.25rem; }
-    header { padding-top: 2.5rem; }
-    h1 { font-size: 2rem; margin: 0 0 0.5rem; letter-spacing: -0.02em; }
-    .tagline { color: var(--muted); font-size: 1.05rem; max-width: 42rem; }
-    .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin: 1.5rem 0; }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1rem 1.1rem;
-    }
-    .card h2 { margin: 0 0 0.5rem; font-size: 1rem; color: var(--accent); }
-    pre, code { font-family: var(--mono); font-size: 0.85rem; }
-    pre {
-      background: #0a1018;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1rem;
-      overflow-x: auto;
-    }
-    .pill {
-      display: inline-block;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 0.15rem 0.55rem;
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-right: 0.35rem;
-    }
-    .status-bad { color: var(--bad); font-weight: 600; }
-    .status-good { color: var(--good); font-weight: 600; }
-    a { color: var(--accent); }
-    footer { color: var(--muted); font-size: 0.9rem; padding-bottom: 3rem; }
-    button {
-      background: var(--accent);
-      color: #04201a;
-      border: none;
-      border-radius: 8px;
-      padding: 0.55rem 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    #demo-output { margin-top: 1rem; white-space: pre-wrap; font-family: var(--mono); font-size: 0.82rem; }
-  </style>
+  <meta name="base-path" content="/tensix-hang-workbench/site/" />
+  <title>Tensix Hang Workbench — hang causality receipts for TT-Metalium</title>
+  <meta name="description" content="Turn watcher.log + tt-triage dumps into a root-cause receipt for Tenstorrent device hangs. CLI + mock demo, no hardware required." />
+  <meta property="og:url" content="https://enaguthi.com/tensix-hang-workbench/site/" />
+  <link rel="icon" type="image/svg+xml" href="/tensix-hang-workbench/site/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header>
-    <p><span class="pill">Tenstorrent</span><span class="pill">mock mode</span><span class="pill">CLI + receipts</span></p>
-    <h1>Tensix Hang Workbench</h1>
-    <p class="tagline">
-      Turn <code>watcher.log</code> + <code>tt-triage</code> dumps into a causality receipt with a named root blocker —
-      without manually correlating hundreds of cores.
-    </p>
-  </header>
+  <div class="shell">
+    <header class="hero">
+      <p class="eyebrow">Tenstorrent · runtime debugging</p>
+      <h1>Tensix Hang Workbench</h1>
+      <p class="lead">
+        When a Galaxy model hangs, engineers manually cross-reference <code>watcher.log</code>,
+        <code>tt-triage</code> callstacks, and kernel source across hundreds of cores.
+        This workbench connects those artifacts into a <strong>causality receipt</strong> with a named root blocker.
+      </p>
+      <p style="margin-top:10px">
+        <span class="pill">plan → run → doctor → report</span>
+        <span class="pill">mock mode</span>
+        <span class="pill">receipt JSON</span>
+      </p>
+    </header>
 
-  <main>
     <div class="grid">
       <section class="card">
         <h2>Problem</h2>
-        <p>Galaxy hangs stall AllGather/Matmul with readers on <code>cb_reserve_back</code> and writers on barrier waits. Watcher shows state; triage shows location — not causality.</p>
+        <p>Watcher shows <em>where</em> cores are stuck. Triage shows <em>which line</em>. Neither tells you the causal chain across mcast/CB handshakes.</p>
       </section>
       <section class="card">
         <h2>Solution</h2>
-        <p><code>plan → run → doctor → report</code> produces <code>out/receipts/&lt;run-id&gt;/</code> with graph + root blocker JSON.</p>
+        <p>Parse hang artifacts → build causality graph → doctor names root blocker (e.g. <code>cb_reserve_back</code> on 768 readers).</p>
       </section>
       <section class="card">
         <h2>Not the PR</h2>
-        <p>Separate from tt-metal Compiler Explorer docs. This targets runtime hang forensics, not SFPI assembly inspection.</p>
+        <p>Separate from tt-metal Compiler Explorer docs. This targets <strong>runtime hang forensics</strong>, not SFPI assembly inspection.</p>
       </section>
     </div>
 
     <section class="card">
-      <h2>60-second demo (CLI)</h2>
+      <h2>CLI (60 seconds)</h2>
       <pre>pip install -e ".[dev]"
 tensix-hang run --demo deepseek-quad-mcast
 tensix-hang doctor latest --json
 tensix-hang report latest</pre>
+      <div class="actions">
+        <a class="button primary" href="https://github.com/Abhishek21g/tensix-hang-workbench">GitHub repo</a>
+        <a class="button secondary" href="https://github.com/tenstorrent/tt-metal/issues/44280">Reference issue #44280</a>
+      </div>
     </section>
 
-    <section class="card">
-      <h2>Bundled fixture preview</h2>
-      <p>Modeled on <a href="https://github.com/tenstorrent/tt-metal/issues/44280">tt-metal#44280</a> (DeepSeek QUAD prefill mcast/CB handshake).</p>
-      <button id="run-demo" type="button">Run browser preview</button>
-      <div id="demo-output"></div>
+    <section class="card" style="margin-top:14px">
+      <div class="panel-title">
+        <h2>Live demo — DeepSeek QUAD mcast/CB hang</h2>
+        <button id="run-demo" class="primary" type="button">Run demo</button>
+      </div>
+      <p id="run-meta" style="color:var(--muted);font-size:0.92rem;margin-bottom:12px">Loading…</p>
+
+      <div id="results" class="hidden">
+        <p>Doctor status: <span id="doctor-status"></span></p>
+        <div id="root-blocker"></div>
+
+        <h3 style="margin:18px 0 8px;font-size:0.95rem;color:var(--accent)">Findings</h3>
+        <div id="findings"></div>
+
+        <h3 style="margin:18px 0 8px;font-size:0.95rem;color:var(--accent)">Causality edges</h3>
+        <div id="graph-edges"></div>
+
+        <h3 style="margin:18px 0 8px;font-size:0.95rem;color:var(--accent)">Recommendations</h3>
+        <ul id="recommendations" style="padding-left:1.2rem;color:var(--muted)"></ul>
+      </div>
     </section>
 
-    <section class="card">
-      <h2>Sample doctor output</h2>
-      <pre id="sample-json">{
-  "status": "fail",
-  "root_blocker": {
-    "kind": "cb_reserve_back",
-    "location": "minimal_default_reader.cpp:119",
-    "affected_cores": 768,
-    "confidence": 0.86,
-    "summary": "Receiver-side CB reserve stall during AllGatherAsyncDeviceOperation..."
-  }
-}</pre>
-    </section>
-  </main>
-
-  <footer>
-    <p>
-      Repo: <a href="https://github.com/Abhishek21g/tensix-hang-workbench">Abhishek21g/tensix-hang-workbench</a>
-      · Contact: enaguthiabhishek@gmail.com
-    </p>
-  </footer>
-
-  <script>
-    const demo = {
-      status: "fail",
-      root_blocker: {
-        kind: "cb_reserve_back",
-        location: "minimal_default_reader.cpp:119",
-        affected_cores: 768,
-        confidence: 0.86,
-        summary: "Receiver-side CB reserve stall during AllGatherAsyncDeviceOperation: readers cannot reserve cb_in0, preventing multicast delivery and leaving writers in barrier wait."
-      },
-      findings: [
-        { severity: "critical", code: "CB_RESERVE_BACKPRESSURE", message: "768 reader cores blocked at minimal_default_reader.cpp:119" },
-        { severity: "high", code: "BARRIER_STALL", message: "768 writer cores waiting on noc_semaphore_wait_min" }
-      ]
-    };
-
-    document.getElementById("run-demo").addEventListener("click", () => {
-      const el = document.getElementById("demo-output");
-      el.innerHTML =
-        `<span class="status-bad">status: ${demo.status}</span>\n` +
-        `root_blocker: ${demo.root_blocker.kind} @ ${demo.root_blocker.location}\n` +
-        `confidence: ${Math.round(demo.root_blocker.confidence * 100)}%\n\n` +
-        demo.root_blocker.summary + "\n\n" +
-        demo.findings.map(f => `[${f.severity}] ${f.code}: ${f.message}`).join("\n");
-    });
-  </script>
+    <footer>
+      <p>
+        Built by <a href="https://enaguthi.com">Abhishek Enaguthi</a> ·
+        <a href="https://github.com/Abhishek21g/tensix-hang-workbench">source</a> ·
+        enaguthiabhishek@gmail.com
+      </p>
+    </footer>
+  </div>
+  <script src="app.js"></script>
 </body>
 </html>
